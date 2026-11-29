@@ -367,6 +367,93 @@ label.sw input{width:22px;height:22px;accent-color:var(--mint)}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes cardUp{from{opacity:0;transform:translateY(30px) scale(.94)}}
 @keyframes badgeIn{from{opacity:0;transform:scale(.2) rotate(-30deg)}}
+/* ---- question decks: one card at a time, each deck with its own toy ---- */
+.cards.deck{display:flex;flex-direction:column;gap:12px}
+.deck-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
+.pips{display:flex;gap:6px;flex-wrap:wrap}
+.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--panel-2);transition:transform .2s ease,background .2s ease}
+.pips i.now{background:var(--c,var(--sky));transform:scale(1.3)}
+.pips i.ok{background:var(--good)}
+.pips i.no{background:var(--bad)}
+.streak{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:15px;white-space:nowrap}
+.streak.pop{animation:pop .4s ease}
+.deck-stack{position:relative;padding-bottom:12px}
+.deck-stack::before,.deck-stack::after{content:"";position:absolute;bottom:6px;left:9px;right:9px;height:60px;z-index:0;
+  border:3px solid var(--line);border-radius:var(--r-lg);background:var(--panel-2)}
+.deck-stack::after{bottom:0;left:18px;right:18px}
+.deck-stack[data-left="1"]::after,.deck-stack[data-left="0"]::after,.deck-stack[data-left="0"]::before{display:none}
+.qcard{position:relative;z-index:1;overflow:hidden;background:var(--panel);border:3px solid var(--line);border-radius:var(--r-lg);
+  padding:0 16px 16px;box-shadow:4px 4px 0 var(--shadow)}
+.qcard.in{animation:dealIn .32s cubic-bezier(.2,1.2,.4,1)}
+.qcard.out{animation:flyOut .24s ease-in forwards}
+.qc-top{margin:0 -16px 14px;padding:7px 14px;background:var(--c,var(--sky));color:var(--on-accent);border-bottom:3px solid var(--line);
+  font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:14px;letter-spacing:.02em}
+.qc-art{font-size:58px;line-height:1.1;text-align:center;margin:2px 0 10px}
+.qcard .qtext{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(21px,5.6vw,26px);line-height:1.15;
+  text-align:center;text-wrap:balance;margin:0 0 16px}
+.qcard .qtext:focus{outline:none}
+.qc-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qc-opts.three{grid-template-columns:repeat(3,1fr)}
+.qcard .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:76px;
+  padding:11px 6px;font-size:16px;line-height:1.2;border-radius:var(--r-md);box-shadow:3px 3px 0 var(--shadow);transition:transform .1s ease,box-shadow .1s ease}
+.qcard .opt:not([disabled]):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.qcard .opt[disabled]{box-shadow:none}
+.qcard .opt[disabled]:not(.pick-good):not(.pick-bad){opacity:.45}
+.opt .oi{font-size:28px;line-height:1}
+.opt .om{font-size:15px;line-height:1}
+.qcard .why{font-size:15px;margin-top:14px}
+.qc-next{margin-top:14px}
+.qc-next:empty{display:none}
+.qc-end{margin:0;text-align:center;font-weight:700}
+.qstamp{position:absolute;top:48px;right:12px;z-index:2;pointer-events:none;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+  font-size:21px;text-transform:uppercase;letter-spacing:.06em;padding:3px 11px;border:4px solid currentColor;border-radius:10px;
+  background:var(--panel);transform:rotate(12deg);animation:slam .35s cubic-bezier(.2,1.6,.4,1)}
+.qcard.bare .qstamp{top:3px;right:10px;font-size:16px;padding:1px 9px;border-width:3px}
+.qstamp.ok{color:var(--good)}
+.qstamp.no{color:var(--bad)}
+/* need or want: bins that fill with what you sorted */
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bin{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:8px 6px 10px;
+  border:3px solid var(--line);border-top-width:6px;border-radius:6px 6px var(--r-md) var(--r-md);background:var(--panel-2)}
+.bin b{font-size:13px;font-weight:700;white-space:nowrap}
+.bin-items{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:22px;line-height:1.15}
+.bin-items span{animation:drop .4s cubic-bezier(.2,1.4,.4,1)}
+.bin-n{margin-top:auto;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px}
+/* price detective: shelf tags that turn over to show the unit price */
+.deck.shelf .opt{position:relative;padding-top:20px}
+.deck.shelf .opt::before{content:"";position:absolute;top:7px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+  border:2px solid var(--line);background:var(--canvas)}
+.tag-amt{display:block;white-space:nowrap;font-size:14px;font-weight:700;opacity:.75}
+.tag-price{display:block;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;line-height:1.05}
+.deck.shelf .qcard .opt[disabled]:not(.pick-good):not(.pick-bad){opacity:1}
+.tag-unit{display:block;margin-top:3px;padding-top:5px;border-top:2px dashed currentColor;font-size:13px;font-weight:700;animation:enter .35s ease}
+/* waiting machine: a face-off and a purse */
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:4px 0 2px}
+.duel>span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:10px 6px;border:3px solid var(--line);
+  border-radius:var(--r-md);background:var(--panel-2);font-family:"DM Sans","Segoe UI",system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--muted)}
+.duel b{font-family:"Bricolage Grotesque",sans-serif;font-size:27px;line-height:1.05;color:var(--ink)}
+.duel>.d-or{padding:0;border:0;background:none}
+.purse{display:flex;align-items:center;gap:12px;border:3px solid var(--line);border-radius:var(--r-md);background:var(--panel-2);padding:10px 14px}
+.purse .pi{font-size:34px;line-height:1}
+.purse b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:26px;line-height:1.05}
+.purse small{font-size:13px;font-weight:700;color:var(--muted)}
+.purse.pop{animation:pop .4s ease}
+/* trust score: a meter that swings with each habit */
+.meter{border:3px solid var(--line);border-radius:var(--r-md);background:var(--panel-2);padding:10px 14px 8px}
+.m-lab{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px;font-size:14px;font-weight:700}
+.m-say{font-family:"Bricolage Grotesque",sans-serif;font-weight:800}
+.m-track{position:relative;height:16px;border:2px solid var(--line);border-radius:99px;background:linear-gradient(90deg,var(--bad),var(--sun) 50%,var(--good))}
+.m-knob{position:absolute;top:50%;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--panel);
+  border:3px solid var(--line);box-shadow:2px 2px 0 var(--shadow);transition:left .7s cubic-bezier(.3,1.5,.5,1)}
+.m-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted)}
+/* scam spotter: every card is a phone */
+.deck.phone .qc-top{background:var(--ink);color:var(--canvas)}
+.deck.phone .qtext{font-family:inherit;font-weight:400;font-size:inherit;line-height:inherit;text-align:left}
+.deck.phone .msg{margin-bottom:0}
+@keyframes dealIn{from{opacity:.3;transform:translateY(16px) scale(.96)}}
+@keyframes flyOut{to{opacity:0;transform:translateX(-115%) rotate(-10deg)}}
+@keyframes slam{from{opacity:0;transform:scale(2.6) rotate(26deg)}}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) scale(1.4)}}
 @media print{
   .masthead,.board,#bonusSlot,#extraSlot,#missionSlot,details.grown,.day-view,.cert input,.cert .btn,.floaty,.confetti,.award,.ready-pill,.toast{display:none !important}
   .view{display:none !important}#v-board{display:block !important}
@@ -509,24 +596,60 @@ function gain(key,amt,quiet){
 }
 const mark=(ok,key,amt)=>{if(!ok)sfx('bad');else if(!key||!gain(key,amt))sfx('good');};
 
-/* reusable quiz: reveals the right answer on a miss, marks with a glyph not just colour */
-function quiz(box,items,onDone,key){
-  box.innerHTML=items.map((it,i)=>`<div class="card-q"><div class="qtext">${it.q}</div>
-    <div class="opts">${it.o.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>
-    <div class="why" data-w="${i}">${it.why}</div></div>`).join('');
-  let done=0,right=0;
+/* a deck of question cards, dealt one at a time. Right answers pay once per key.
+   opt: icons per option, art per item, a card label, a theme class, head/foot html, and onDeal/onAnswer hooks */
+function quiz(box,items,onDone,key,opt){
+  opt=opt||{};
+  const N=items.length;let i=0,right=0,streak=0;
+  box.classList.add('deck');if(opt.cls)box.classList.add(opt.cls);
+  box.innerHTML=`${opt.head||''}
+    <div class="deck-hud"><span class="pips" aria-hidden="true">${items.map(()=>'<i></i>').join('')}</span>
+      <span class="streak" aria-live="polite"></span></div>
+    <div class="deck-stack"><div class="qcard"></div></div>${opt.foot||''}`;
+  const stack=box.querySelector('.deck-stack'),card=box.querySelector('.qcard'),
+    pips=box.querySelectorAll('.pips i'),stk=box.querySelector('.streak');
+  function deal(){
+    const it=items[i];
+    stack.dataset.left=Math.min(2,N-i-1);
+    pips.forEach((p,k)=>p.classList.toggle('now',k===i));
+    card.className='qcard'+(it.art?'':' bare')+(calm()?'':' in');
+    card.innerHTML=`<div class="qc-top">${opt.label||'Card'} ${i+1} of ${N}</div>
+      ${it.art?`<div class="qc-art" aria-hidden="true">${it.art}</div>`:''}
+      <div class="qtext" tabindex="-1">${it.q}</div>
+      <div class="opts qc-opts${it.o.length>2?' three':''}">${it.o.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${
+        opt.icons&&opt.icons[j]?`<span class="oi" aria-hidden="true">${opt.icons[j]}</span>`:''}<span class="ot">${o}</span></button>`).join('')}</div>
+      <div class="why" aria-live="polite">${it.why}</div><div class="qc-next"></div>`;
+    if(opt.onDeal)opt.onDeal(i,card);
+  }
+  function next(){
+    card.classList.remove('in');card.classList.add('out');
+    setTimeout(()=>{
+      i++;deal();
+      if(stack.getBoundingClientRect().top<0)try{stack.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});}catch(e){}
+      try{card.querySelector('.qtext').focus({preventScroll:true});}catch(e){}
+    },calm()?0:240);
+  }
   box.addEventListener('click',e=>{
-    const b=e.target.closest('.opt');if(!b||b.disabled)return;
-    const i=+b.dataset.i,j=+b.dataset.j,it=items[i],ok=(j===it.a);
-    const btns=b.parentElement.querySelectorAll('.opt');
+    if(e.target.closest('.qc-nextbtn')){sfx('tap');next();return;}
+    const b=e.target.closest('.opt');if(!b||b.disabled||!card.contains(b))return;
+    const j=+b.dataset.j,it=items[i],ok=(j===it.a),btns=card.querySelectorAll('.opt');
     btns.forEach(x=>x.disabled=true);
-    b.textContent=(ok?TICK:CROSS)+b.textContent;b.classList.add(ok?'pick-good':'pick-bad');
-    if(!ok){const c=btns[it.a];c.textContent=TICK+c.textContent;c.classList.add('pick-good');}
-    box.querySelector('[data-w="'+i+'"]').classList.add('on',ok?'ok':'no');
+    b.classList.add(ok?'pick-good':'pick-bad');b.insertAdjacentHTML('beforeend',`<span class="om">${ok?'\u2713':'\u2717'}</span>`);
+    if(!ok){btns[it.a].classList.add('pick-good');btns[it.a].insertAdjacentHTML('beforeend','<span class="om">\u2713</span>');}
+    card.insertAdjacentHTML('beforeend',`<span class="qstamp ${ok?'ok':'no'}" aria-hidden="true">${ok?'Right!':'Nope'}</span>`);
+    card.querySelector('.why').classList.add('on',ok?'ok':'no');
     mark(ok,key?key+'.'+i:null,2);
-    if(ok)right++;done++;
-    if(done===items.length&&onDone)onDone(right,items.length);
+    if(ok){right++;streak++;}else streak=0;
+    pips[i].classList.remove('now');pips[i].classList.add(ok?'ok':'no');
+    stk.textContent=streak>=2?'\u{1F525} '+streak+' in a row':'';
+    if(streak>=2){stk.classList.remove('pop');void stk.offsetWidth;stk.classList.add('pop');}
+    if(opt.onAnswer)opt.onAnswer(i,j,ok,card);
+    const last=i===N-1;
+    card.querySelector('.qc-next').innerHTML=last?'<p class="note qc-end">\u{1F3C1} That was the last card.</p>'
+      :'<button class="btn primary wide qc-nextbtn">Next card \u2192</button>';
+    if(last&&onDone)onDone(right,N);
   });
+  deal();
 }
 
 /* ================= the ten days ================= */
@@ -604,17 +727,23 @@ DAYS.push({
       {q:'A fourth pair of shoes that fit',a:1,why:'The first pair was the need. This is a collection.'},
       {q:'Internet at home for schoolwork',a:2,why:'School runs on it. So does YouTube. The same wire does both jobs.'},
       {q:'A new phone when your phone works fine',a:1,why:'Newer is not the same as needed.'}];
-    el.innerHTML=`<div class="panel"><div class="row"><h3>Make the call</h3><span class="tally-text" id="sc">0 of 10</span></div>
+    el.innerHTML=`<div class="panel"><h3>Make the call</h3>
       <div class="cards" id="c"></div><div class="result" id="fin" style="display:none"></div></div>`;
-    let n=0;
-    quiz($('#c',el),Q.map(x=>({q:x.q,o:O,a:x.a,why:x.why})),(right,total)=>{
+    const ART=['\u{1F9E5}','\u{1F455}','\u{1F966}','\u{1F6F5}','\u{1FAA5}','\u{1F3AE}','\u{1F45F}','\u{1F45F}\u{1F45F}\u{1F45F}\u{1F45F}','\u{1F4F6}','\u{1F4F1}'];
+    const ICON=['\u{1F6DF}','\u{1F381}','\u{1F317}'],binN=[0,0,0];
+    quiz($('#c',el),Q.map((x,k)=>({q:x.q,o:O,a:x.a,why:x.why,art:ART[k]})),(right,total)=>{
       $('#fin',el).style.display='block';
       $('#fin',el).innerHTML=`<span class="big tnum">${right} of ${total}</span>
         <span class="lab2">Four were pure needs. You guessed ${esc(ctx.guessLabel)}.</span>
         <p class="note" style="margin:10px 0 0">Wants are not the enemy. Paying for one by accident is.</p>`;
       ctx.record({score:[right,total]});ctx.verdict(ctx.guess===1);ctx.work();
-    },'q2');
-    $('#c',el).addEventListener('click',e=>{if(e.target.closest('.opt')){n=Math.min(10,n+1);$('#sc',el).textContent=n+' of 10';}});
+    },'q2',{icons:ICON,
+      foot:`<div class="bins">${['Need','Want','Both'].map((b,k)=>`<div class="bin" data-b="${k}"><b>${ICON[k]} ${b}</b>
+        <span class="bin-items"></span><span class="bin-n tnum">0</span></div>`).join('')}</div>
+        <p class="note" style="margin:0;text-align:center">Every card lands in the bin it really belongs in.</p>`,
+      onAnswer(i){const t=Q[i].a,bin=el.querySelector('.bin[data-b="'+t+'"]');binN[t]++;
+        bin.querySelector('.bin-items').insertAdjacentHTML('beforeend','<span>'+(i===7?'\u{1F45F}':ART[i])+'</span>');
+        bin.querySelector('.bin-n').textContent=binN[t];}});
   }
 });
 
@@ -739,17 +868,21 @@ DAYS.push({
       {n:'Dog treats',a:['2 lb bag for $9.00',4.5],b:['5 lb bag for $21.00',4.2],u:'a pound'},
       {n:'Gems in a game',a:['500 gems for $4.99',4.99/500],b:['1,200 gems for $9.99',9.99/1200],u:'a gem',d:3,
        extra:'The real trick is not which pack. It is that the game prices everything in gems so you never feel the dollars leaving.'}];
-    el.innerHTML=`<div class="panel"><div class="cards" id="c"></div><div class="result" id="fin" style="display:none"></div></div>`;
+    el.innerHTML=`<div class="panel"><h3>Five pairs</h3><div class="cards" id="c"></div><div class="result" id="fin" style="display:none"></div></div>`;
     const uP=(v,d)=>'$'+v.toFixed(d||2);
-    quiz($('#c',el),P.map(p=>({q:p.n+' \u2014 which is the better deal?',o:[p.a[0],p.b[0]],a:p.a[1]<p.b[1]?0:1,
-      why:`${p.a[0].split(' for ')[0]}: <b>${uP(p.a[1],p.d)} ${p.u}</b>. ${p.b[0].split(' for ')[0]}: <b>${uP(p.b[1],p.d)} ${p.u}</b>.${p.extra?' '+p.extra:''}`})),
+    const ART=['\u{1F963}','\u{1F9C3}','\u{1F9EA}','\u{1F9B4}','\u{1F48E}'];
+    const tag=x=>{const t=x.split(' for ');return`<span class="tag-amt">${t[0]}</span><span class="tag-price tnum">${t[1]}</span>`;};
+    quiz($('#c',el),P.map((p,k)=>({q:p.n+' \u2014 which is the better deal?',art:ART[k],o:[tag(p.a[0]),tag(p.b[0])],a:p.a[1]<p.b[1]?0:1,
+      why:'Divide the price by the amount, then compare the numbers on the tags.'+(p.extra?' '+p.extra:'')})),
       (right,total)=>{
         $('#fin',el).style.display='block';
         $('#fin',el).innerHTML=`<span class="big tnum">${right} of ${total}</span>
           <span class="lab2">The bigger pack won three times out of five. You guessed ${esc(ctx.guessLabel)}.</span>
           <p class="note" style="margin:10px 0 0">Shops know most people assume the big one is cheaper, so sometimes it quietly is not. Thirty seconds of dividing is worth real money over a year.</p>`;
         ctx.record({score:[right,total]});ctx.verdict(ctx.guess===2);ctx.work();
-      },'q5');
+      },'q5',{cls:'shelf',onAnswer(i,j,ok,card){const p=P[i];
+        card.querySelectorAll('.opt').forEach((b,k)=>{const u='<span class="tag-unit tnum">'+uP(k?p.b[1]:p.a[1],p.d)+' '+p.u+'</span>',om=b.querySelector('.om');
+          if(om)om.insertAdjacentHTML('beforebegin',u);else b.insertAdjacentHTML('beforeend',u);});}});
   }
 });
 
@@ -840,18 +973,12 @@ DAYS.push({
       {n:50,l:60,w:'three months',a:1,why:'20% in three months, if you can leave it alone. Wait.'},
       {n:15,l:15.40,w:'a year',a:0,why:'Forty cents for a whole year is about 2.7%. Prices go up 3%. You end up slightly poorer. Take it now.'},
       {n:30,l:31,w:'two years',a:0,why:'A dollar over two years is under 2% a year. Worse than doing nothing. Take it now.'}];
-    el.innerHTML=`<div class="panel"><div class="row"><h3>Six offers</h3><span class="tally-text" id="purse">$0 so far</span></div>
+    el.innerHTML=`<div class="panel"><h3>Six offers</h3>
       <div class="cards" id="c"></div><div class="result" id="fin" style="display:none"></div></div>`;
     let purse=0;
     const box=$('#c',el);
-    box.addEventListener('click',e=>{
-      const b=e.target.closest('.opt');if(!b||b.dataset.counted)return;
-      b.dataset.counted='1';
-      purse+=(+b.dataset.j===0?O[+b.dataset.i].n:O[+b.dataset.i].l);
-      $('#purse',el).textContent=money(purse,2)+' so far';
-    });
-    quiz(box,O.map(o=>({q:money(o.n,2)+' right now, or '+money(o.l,2)+' in '+o.w+'?',
-      o:['Take '+money(o.n,2)+' now','Wait for '+money(o.l,2)],a:o.a,why:o.why})),
+    quiz(box,O.map(o=>({q:`<div class="duel"><span><b class="tnum">${money(o.n,2)}</b>right now</span><span class="d-or">or</span>
+      <span><b class="tnum">${money(o.l,2)}</b>in ${o.w}</span></div>`,o:['Take it now','Wait'],a:o.a,why:o.why})),
       (right,total)=>{
         const best=O.reduce((s,o)=>s+(o.a===0?o.n:o.l),0);
         const always=O.reduce((s,o)=>s+o.l,0);
@@ -861,7 +988,10 @@ DAYS.push({
           <p class="note" style="margin:10px 0 0">You called ${right} of ${total} right, and guessed ${esc(ctx.guessLabel)} traps. The rule is never "always wait". It is <b>ask what the waiting pays</b>, then check it against 7% and 3%.</p>`;
         ctx.record({score:[right,total],carry:{purse:+purse.toFixed(2)}});
         ctx.verdict(ctx.guess===2);ctx.work();
-      },'q7');
+      },'q7',{label:'Offer',icons:['\u{1F4B5}','\u23F3'],
+      head:'<div class="purse"><span class="pi" aria-hidden="true">\u{1F45B}</span><span><b class="tnum" id="purse">$0.00</b><small>in your purse so far</small></span></div>',
+      onAnswer(i,j){purse+=(j===0?O[i].n:O[i].l);$('#purse',el).textContent=money(purse,2);
+        const w=el.querySelector('.purse');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');}});
   }
 });
 
@@ -897,8 +1027,14 @@ DAYS.push({
       {q:'You spend right up to the limit on every card',a:1,why:'Using nearly all your credit pulls the score down, even if you pay.'},
       {q:'You have never borrowed anything from anyone, ever',a:1,why:'Surprise. No history means no proof. A lender cannot tell if you are safe.'},
       {q:'You close the oldest account you have',a:1,why:'Also surprising. Your oldest account proves how long you have been reliable.'}];
-    quiz($('#q',el),T.map(t=>({q:t.q,o:['Score goes up','Score goes down'],a:t.a,why:t.why})),
-      (right,total)=>{ctx.record({score:[right,total]});ctx.work();},'q8');
+    const ART=['\u{1F91D}','\u{1F64B}\u{1F64B}\u{1F64B}','\u{1F4C5}','\u{1F4B3}','\u{1F645}','\u2702\uFE0F'];
+    quiz($('#q',el),T.map((t,k)=>({q:t.q,art:ART[k],o:['Goes up','Goes down'],a:t.a,why:t.why})),
+      (right,total)=>{ctx.record({score:[right,total]});ctx.work();},'q8',{label:'Habit',icons:['\u{1F4C8}','\u{1F4C9}'],
+      head:`<div class="meter" aria-hidden="true"><div class="m-lab"><span>Trust score</span><span class="m-say"></span></div>
+        <div class="m-track"><i class="m-knob"></i></div><div class="m-ends"><span>Low</span><span>High</span></div></div>`,
+      onDeal(){el.querySelector('.m-knob').style.left='50%';el.querySelector('.m-say').textContent='';},
+      onAnswer(i){const up=T[i].a===0,say=el.querySelector('.m-say');el.querySelector('.m-knob').style.left=up?'88%':'12%';
+        say.textContent=up?'\u{1F4C8} Goes up':'\u{1F4C9} Goes down';say.className='m-say '+(up?'up':'down');}});
     $('#ir',el).addEventListener('input',draw);$('#mr',el).addEventListener('input',draw);draw();
   }
 });
@@ -1354,10 +1490,10 @@ function openBonus(k){
       <div class="flags"><div><b>⏰ Hurry</b>"In the next 10 minutes!"</div><div><b>\u{1F92B} Secret</b>"Do not tell anyone."</div>
         <div><b>\u{1F381} Too good</b>Free money, sure wins.</div><div><b>\u{1F511} Asks for</b>Money, passwords or codes.</div></div>
       <p class="note" style="margin:12px 0 0">Four red flags. One is enough to stop. ${payNote()||'One coin for each one you spot, plus three for all six.'}</p></div>
-      <div class="panel"><div class="row"><h3>Six messages</h3><span class="tally-text" id="sn">0 of 6</span></div>
+      <div class="panel"><h3>Six messages</h3>
       <div class="cards" id="c"></div><div class="result" id="fin" style="display:none"></div>
       <button class="btn primary wide hide" id="again" style="margin-top:14px">Deal six new ones</button></div>`;
-    const items=shuffle(SPOT).slice(0,6);let n=0;
+    const items=shuffle(SPOT).slice(0,6);
     quiz($('#c',stage),items.map(m=>({q:`<div class="msg"><span class="from">${m[0]}</span>${m[1]}</div>`,o:KIND,a:m[2],why:m[3]})),(right,total)=>{
       const paid=finish(right,right+(right===total?3:0)),won=right===total?prize('spy'):'';
       if(right===total){sfx('stamp');confetti();}
@@ -1367,8 +1503,7 @@ function openBonus(k){
         <p class="note" style="margin:10px 0 0">${paid?'Paid '+paid+' coins. ':''}If something feels rushed, secret or too good, stop and show a grown-up. Asking is never the embarrassing part.</p>
         ${won?`<div class="notice">${won}</div>`:''}`;
       $('#again',stage).classList.remove('hide');
-    });
-    $('#c',stage).addEventListener('click',e=>{if(e.target.closest('.opt')){n=Math.min(6,n+1);$('#sn',stage).textContent=n+' of 6';}});
+    },null,{cls:'phone',label:'\u{1F4F1} Message',icons:['\u{1F6A8}','\u{1FAA4}','\u{1F44D}']});
     $('#again',stage).addEventListener('click',()=>{scamStage();window.scrollTo(0,0);});
   }
 
